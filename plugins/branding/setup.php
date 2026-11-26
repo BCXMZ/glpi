@@ -90,16 +90,21 @@ function plugin_init_branding(): void
     $PLUGIN_HOOKS[\Glpi\Plugin\Hooks::ADD_JAVASCRIPT_ANONYMOUS_PAGE]['branding'] =
         version_compare(GLPI_VERSION, '11.0.0', '<') ? 'public/js/login.js' : 'js/login.js';
 
-    $PLUGIN_HOOKS[\Glpi\Plugin\Hooks::ADD_HEADER_TAG]['branding'] = [
-        [
-            'tag'        => 'link',
-            'properties' => [
-                'rel'  => 'stylesheet',
-                'type' => 'text/css',
-                'href' => $base . '/front/menu.css.php?v=' . filemtime(__DIR__ . '/front/menu.css.php'),
+    // Menu branding uses the authenticated user's active entity. Public forms
+    // can use the regular page layout too, so do not add this protected asset
+    // to their HTML headers.
+    if (Session::isAuthenticated()) {
+        $PLUGIN_HOOKS[\Glpi\Plugin\Hooks::ADD_HEADER_TAG]['branding'] = [
+            [
+                'tag'        => 'link',
+                'properties' => [
+                    'rel'  => 'stylesheet',
+                    'type' => 'text/css',
+                    'href' => $base . '/front/menu.css.php?v=' . filemtime(__DIR__ . '/front/menu.css.php'),
+                ],
             ],
-        ],
-    ];
+        ];
+    }
 }
 
 function plugin_branding_boot(): void
